@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meta Recheck · 0.1.0</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="pool.js"></script><script defer src="check.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="bar">
+<div><strong>Meta Recheck</strong> <small>v0.1.0</small></div>
+<button id="language">繁體中文</button></div></header>
+<main>
+<p class="eyebrow" data-zh="投稿前複查　／　本機運算">BEFORE SUBMISSION　/　OFFLINE</p>
+<h1 data-zh="檢查稿件中的統合分析">Recheck your meta-analysis</h1>
+<p data-zh="貼上英文結果段落，或用研究層級資料重算一個結局。兩項檢查可分開使用。請自行核對來源、分析方法與臨床意義。">Paste results or recompute one outcome from study data. Use either check independently. Review the sources, methods and clinical relevance yourself.</p>
+<nav><a href="#text" data-zh="01　核對文字">01　Check text</a><a href="#pool" data-zh="02　重算與比較">02　Recalculate</a><a href="#notes" data-zh="03　修正紀錄">03　Revision log</a></nav>
+<p class="note" data-zh="免登入。程式不傳送資料，也不呼叫 AI。請勿輸入可識別個人的內容。關閉前請另存需要的結果。">No login, server requests or AI calls. Omit personal identifiers. Save any results you need before closing.</p>
+<section id="text">
+<div class="row"><h2 data-zh="01　核對文字中的區間">01　Check reported intervals</h2><button id="textExample" data-zh="載入虛構範例">Load synthetic text</button></div>
+<label for="excerpt" data-zh="英文結果段落或純文字檔。請把同一個結果放在一行。">Results in English or a plain text file. Keep each estimate and interval on the same line.</label>
+<p class="hint" data-zh="支援 RR、OR、HR、MD、SMD、RD 的部分 95% CI 格式。無法直接讀取 PDF、Word 或森林圖。">Recognizes selected 95% CI formats for RR, OR, HR, MD, SMD and RD. No PDF, Word or image extraction.</p>
+<textarea id="excerpt" rows="5" maxlength="500000" spellcheck="false" placeholder="RR 0.82 (95% CI 0.70 to 0.96; P = .03)"></textarea>
+<div class="row"><input type="file" id="txtFile" accept=".txt,text/plain" aria-label="TXT"><button class="primary" id="check" data-zh="核對文字">Check text</button></div>
+<div id="readout" aria-live="polite"></div></section>
+<section id="pool">
+<div class="row"><h2 data-zh="02　重算單一結局">02　Recalculate one outcome</h2><button id="dataExample" data-zh="載入虛構數據">Load synthetic data</button></div>
+<div class="grid">
+<label><span data-zh="效應量">Measure</span><select id="measure"><option value="RR" data-zh="RR 風險比">RR · risk ratio</option><option value="OR" data-zh="OR 勝算比">OR · odds ratio</option><option value="MD" data-zh="MD 平均差">MD · mean difference</option></select></label>
+<label><span data-zh="反變異數模型">Inverse variance model</span><select id="model"><option value="common" data-zh="共同效應">Common effect</option><option value="dl" data-zh="DL 隨機效應">DL random effects</option></select></label>
+<label><span data-zh="零格校正">Zero cells</span><select id="correction"><option value="none" data-zh="不自動校正">No correction</option><option value="half" data-zh="有零格的研究各格加 0.5">Add 0.5 to affected tables</option></select></label></div>
+<p class="hint" data-zh="同一結局、相同時間點、每列一項獨立研究。組 1 相對於組 0。MD 輸入平均差及其標準誤。雙側 95% 常態區間。">One independent study per row, same outcome and time point. Group 1 vs group 0. For MD enter the difference and its standard error. Two-sided normal 95% intervals.</p>
+<label for="csv" data-zh="貼上含標題列的 CSV 或試算表資料">CSV or tab-separated rows with header</label>
+<code id="schema"></code>
+<textarea id="csv" rows="6" maxlength="150000" spellcheck="false"></textarea>
+<input type="file" id="csvFile" accept=".csv,.tsv,.txt" aria-label="CSV">
+<details open><summary data-zh="選填原稿數值，保留小數位數以核對四捨五入">Optional manuscript values · preserve trailing zeros</summary>
+<div class="grid"><label><span data-zh="點估計">Estimate</span><input type="text" inputmode="decimal" id="estimate"></label>
+<label><span data-zh="95% 下限">Lower 95%</span><input type="text" inputmode="decimal" id="lower"></label>
+<label><span data-zh="95% 上限">Upper 95%</span><input type="text" inputmode="decimal" id="upper"></label></div></details>
+<div class="row"><button class="primary" id="calculate" data-zh="重算並繪製森林圖">Calculate &amp; plot</button>
+<button id="pin" disabled data-zh="保留本次作為比較基準">Keep as baseline</button></div>
+<div id="base" aria-live="polite"></div><div id="results" aria-live="polite"></div>
+</section>
+<section id="notes">
+<h2 data-zh="03　記錄修正理由">03　Document a revision</h2>
+<p data-zh="先保留原分析，再修改一項輸入並重算。確認組別、分母、端點與模型一致。更換模型屬於敏感度分析，不能單憑差異認定原稿有誤。">Keep the baseline, edit an input, then recalculate. Confirm group order, denominators, outcomes and methods. A model change is a sensitivity analysis. A difference alone cannot establish an error.</p>
+<label for="reason" data-zh="來源位置、變更原因、第二位核對者的意見及臨床意義">Source location, change, second review and clinical relevance</label>
+<textarea id="reason" rows="3" maxlength="4000" spellcheck="false"></textarea>
+<p class="hint" data-zh="JSON 會包含擷取的片段、研究列、設定、結果和筆記。請妥善保管，勿公開未發表資料。">JSON includes matched excerpts, study rows, settings, results and notes. Protect private data and unpublished findings.</p>
+<div class="row"><button class="primary" id="save" disabled data-zh="儲存本機 JSON">Save local JSON</button><button id="print" data-zh="列印結果">Print results</button><button id="reset" data-zh="清空本頁">Clear page</button></div>
+</section>
+<footer data-zh="研究用初篩工具。請另行檢查未辨識的段落，並與原分析程式交叉驗算。無法據此判定臨床建議是否應改變。">Research screening only. Review missed passages and cross-check with the original analysis. Treatment decisions require separate clinical assessment.</footer>
+</main></body></html>
